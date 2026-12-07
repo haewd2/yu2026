@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="article" />
+<meta property="og:title" content="2026 UX/UI 디자인 워크숍 과정전" />
+<meta property="og:image" content="img/marker.jpg" />
+<meta property="og:description" content="2026 UX/UI 디자인 워크숍 과정전" />
+<title>2026 UX/UI 과정전</title>
+
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/vendor.css">
+<link rel="stylesheet" href="css/style.css">
+
+<script src="js/jquery-1.11.3.min.js"></script>
+<script src="js/vendor.js"></script>
+<link rel="shortcut icon" href="favicon/favicon.ico" type="image/x-icon" />
+</head>
+
+<body class="main_only">
+	<div class="main_wrap" id="mainWrap">
+		<div class="inner_wrap">
+			<div class="header_line"><div></div></div>
+			<ul class="header_wrap">
+				<li><a href="index.html"><img src="img/logo.png" alt="영남대학교"></a></li>
+				<li><span class="header_text">VISUAL&nbsp;&nbsp;COMMUNICATION&nbsp;&nbsp;DESIGN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PROCESS&nbsp;&nbsp;EXHIBITION</span></li>
+			</ul>
+
+			<!-- 흐르는 타이틀 (두 번 반복해서 끊김 없이 순환) -->
+			<h2 class="main_top_text" aria-label="PROCESS EXHIBITION">
+				<div class="marquee" aria-hidden="true">
+					<div class="marquee_track">
+						<span>2026 PROCESS EXHIBITION</span>
+						<span>2026 PROCESS EXHIBITION</span>
+						<span>2026 PROCESS EXHIBITION</span>
+						<span>2026 PROCESS EXHIBITION</span>
+					</div>
+				</div>
+			</h2>
+
+			<div class="main_btn_wrap">
+				<ul>
+					<li><a href="sub/list.html?class=a" data-color="#56FF24"><img src="img/classA.jpg" alt="Class A"></a></li>
+					<li><a href="sub/list.html?class=b" data-color="#FFD42A"><img src="img/classB.jpg" alt="Class B"></a></li>
+					<li><a href="sub/list.html?class=c" data-color="#378EFF"><img src="img/classC.jpg" alt="Class C"></a></li>
+					<li><a href="sub/list.html?class=d" data-color="#FF6166"><img src="img/classD.jpg" alt="Class D"></a></li>
+				</ul>
+			</div>
+
+			<div class="main_bottom_text">
+				<ul>
+					<li class="msText msLeft">2026</li>
+					<li class="msLine"></li>
+					<li class="msText msRight">UX/UI DESIGN WORKSHOP</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	<script src="js/common.js"></script>
+<script>
+	// 5초마다 4개 클래스 컬러 자동 순환 + 마우스 오버/포커스 시 해당 컬러부터 재시작
+	(function () {
+		var wrap = document.getElementById('mainWrap');
+		var links = wrap.querySelectorAll('.main_btn_wrap a');
+		if (!links.length) return;
+
+		var colors = [];
+		for (var i = 0; i < links.length; i++) {
+			colors.push(links[i].getAttribute('data-color'));
+		}
+
+		var currentIndex = 0;
+		var timer = null;
+		var isHovering = false;
+		var intervalMs = 5000; // 5초
+
+		function paint(index) {
+			currentIndex = index;
+			wrap.style.backgroundColor = colors[currentIndex];
+		}
+
+		function stopAuto() {
+			if (timer) {
+				clearInterval(timer);
+				timer = null;
+			}
+		}
+
+		function startAuto() {
+			stopAuto();
+			if (isHovering) return;
+			timer = setInterval(function () {
+				var nextIndex = (currentIndex + 1) % colors.length;
+				paint(nextIndex);
+			}, intervalMs);
+		}
+
+		for (var j = 0; j < links.length; j++) {
+			(function (a, idx) {
+				a.addEventListener('mouseenter', function () {
+					isHovering = true;
+					stopAuto();
+					paint(idx);
+				});
+
+				a.addEventListener('mouseleave', function () {
+					isHovering = false;
+					startAuto();
+				});
+
+				a.addEventListener('focus', function () {
+					isHovering = true;
+					stopAuto();
+					paint(idx);
+				});
+
+				a.addEventListener('blur', function () {
+					isHovering = false;
+					startAuto();
+				});
+			})(links[j], j);
+		}
+
+		// 다른 탭으로 이동했다 돌아왔을 때 타이머 꼬임 방지
+		document.addEventListener('visibilitychange', function () {
+			if (document.hidden) {
+				stopAuto();
+			} else if (!isHovering) {
+				startAuto();
+			}
+		});
+
+		// 초기 실행
+		paint(0);
+		startAuto();
+	})();
+	</script>
+</body>
+</html>

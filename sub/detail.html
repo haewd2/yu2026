@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" id="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,minimum-scale=1.0,user-scalable=no" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<meta name="format-detection" content="telephone=no">
+<title>2026 UX/UI 과정전</title>
+
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/vendor.css">
+<link rel="stylesheet" href="../css/style.css">
+
+<script src="../js/jquery-1.11.3.min.js"></script>
+<script src="../js/vendor.js"></script>
+<script src="../js/data.js"></script>
+<link rel="shortcut icon" href="../favicon/favicon.ico" type="image/x-icon" />
+</head>
+
+<body class="sub_only">
+	<div class="class_wrap">
+		<div class="inner_wrap">
+			<ul class="header_wrap">
+				<li><a href="../index.html"><img id="classLogo" src="../img/logo_a.png" alt=""></a></li>
+				<li>
+					<ul>
+						<li><a href="../index.html">HOME</a></li>
+						<li><a href="list.html?class=a">CLASS A</a></li>
+						<li><a href="list.html?class=b">CLASS B</a></li>
+						<li><a href="list.html?class=c">CLASS C</a></li>
+						<li><a href="list.html?class=d">CLASS D</a></li>
+					</ul>
+				</li>
+			</ul>
+			<h2 class="sub_top_text">2026 PROCESS EXHIBITION - UX/UI DESIGN WORKSHOP</h2>
+			
+			<div class="middle_wrap" data-aos="fade-up">
+				<ul class="middle_layout">
+					<li>
+						<h3 id="workTitle"></h3>
+						<p id="workDesc"></p>
+						<div>
+							<ul>
+								<li id="studentNameKo"></li>
+								<li id="studentNameEn"></li>
+							</ul>
+							<img id="studentQr" src="" alt="QR Code">
+						</div>
+					</li>
+					<li>
+						<img id="workThumb" src="" alt="대표 이미지">
+					</li>
+				</ul>
+			</div>
+
+			<div class="bottom_wrap">
+				<p class="help" data-aos="fade-up">👇 이미지 클릭 후 우측 상단의 🔍️ 아이콘을 누르면 이미지가 확대됩니다.</p>
+				<div class="con_box">
+					<ul id="lightgallery" class="grid" data-aos="fade-up"></ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		$(document).ready(function() {
+			/* 1. URL 파라미터 추출 */
+			const params = new URLSearchParams(window.location.search);
+			const classKey = (params.get('class') || 'a').toLowerCase();
+			const studentId = params.get('id') || '01';
+
+			const classData = EXHIBITION_DATA[classKey] || EXHIBITION_DATA.a;
+			const student = classData.students.find(s => s.id === studentId) || classData.students[0];
+			const basePath = `../img/${classData.folder}/student_${student.id}`;
+
+			/* 2. 테마 클래스 및 상단 로고 적용 */
+			$('body').addClass(classData.bodyClass);
+			$('#classLogo').attr('src', classData.logo);
+
+			/* 3. 작품 메타 정보 및 대표/QR 이미지 바인딩 */
+			$('#workTitle').text(student.title);
+			$('#workDesc').html(student.fullDesc);
+			$('#studentNameKo').text(student.nameKo);
+			$('#studentNameEn').text(student.nameEn);
+			$('#studentQr').attr('src', `${basePath}/qr.jpg`);
+			$('#workThumb').attr('src', `${basePath}/thumb_02.jpg`);
+
+			/* 4. 갤러리 이미지 자동 생성 (01 ~ imgCount) */
+			const $gallery = $('#lightgallery');
+			for (let i = 1; i <= student.imgCount; i++) {
+				const num = String(i).padStart(2, '0');
+				$gallery.append(`
+					<li>
+						<div class="grid_item">
+							<div class="grid_cover">
+								<img src="${basePath}/img_${num}.jpg" class="image_lightbox" alt="">
+							</div>
+						</div>
+					</li>
+				`);
+			}
+
+			/* 5. 유휴 시간 홈 복귀 타이머 */
+			const IDLE_TIME_LIMIT = 120000;
+			let idleTimer;
+			function startIdleTimer() {
+				clearTimeout(idleTimer);
+				idleTimer = setTimeout(() => { window.location.href = '../index.html'; }, IDLE_TIME_LIMIT);
+			}
+			$(document).on('mousemove keydown scroll touchstart touchend', startIdleTimer);
+			startIdleTimer();
+		});
+
+		$(window).load(function() {
+			$('.grid').masonry({
+				itemSelector: '.grid_item',
+				percentPosition: true
+			});
+
+			lightGallery(document.getElementById('lightgallery'), {
+				plugins: [lgZoom, lgFullscreen],
+				licenseKey: 'your_license_key',
+				speed: 500,
+				selector: '.image_lightbox',
+				animateThumb: false,
+				swipeThreshold: 20,
+				showThumbByDefault: false,
+				mode: 'lg-fade'
+			});
+		});
+	</script>
+	<script src="../js/common.js"></script>
+</body>
+</html>
